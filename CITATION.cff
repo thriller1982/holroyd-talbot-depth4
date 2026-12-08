@@ -18,4 +18,5 @@ version: 1.0.0
 date-released: '2026-12-08'
 abstract: "An elementary compression proof and Lean 4.14.0 formalization for depth-four uniform spiders throughout the non-strict Holroyd–Talbot range. Every fixed leaf star attains the upper bound. Code is MIT and papers and documentation are CC BY 4.0."
 repository-code: "https://github.com/thriller1982/holroyd-talbot-depth4"
-
+doi: '10.5281/zenodo.24979257'
+url: 'https://doi.org/10.5281/zenodo.24979257'

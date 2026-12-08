@@ -8,7 +8,7 @@ For the tree $S_m$ obtained by identifying the origins of $m\ge1$ paths of lengt
 
 - [English paper](paper/paper-en.pdf) · [中文论文](paper/paper-zh.pdf) · [自含证明](PROOF.md)
 - [Literature audit / 文献边界](LITERATURE-AUDIT.md) · [Review / 审查](REVIEW.md) · [Build results / 验收](BUILD-RESULTS.md)
-- [Version 1.0.0](https://github.com/thriller1982/holroyd-talbot-depth4/releases/tag/v1.0.0)
+- [Version 1.0.0](https://github.com/thriller1982/holroyd-talbot-depth4/releases/tag/v1.0.0) · [Zenodo DOI 10.5281/zenodo.24979257](https://doi.org/10.5281/zenodo.24979257)
 
 ## What is proved
 
