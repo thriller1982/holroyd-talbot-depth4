@@ -1,0 +1,77 @@
+version: "v0.4"
+project:
+  name: "The Holroyd–Talbot bound for depth-four uniform spiders"
+  description: >-
+    A Lean proof that, in a tree of m uniform four-edge arms meeting at a common centre,
+    the independent r-sets containing any fixed leaf form a largest intersecting family
+    for 1 ≤ r ≤ floor((m+1)/2). The bound is non-strict and includes both endpoints of the rank interval.
+  authors:
+    - name: "thriller1982"
+      github: "thriller1982"
+      orcid: "0009-0005-9968-512X"
+  license: "MIT"
+  responsible_maintainers:
+    - name: "thriller1982"
+      github: "thriller1982"
+      orcid: "0009-0005-9968-512X"
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["05D05", "05C69", "05C05"]
+sources:
+  - title: "The Holroyd–Talbot conjecture for depth-four uniform spiders"
+    authors: ["thriller1982"]
+    type: "original-proof"
+    relationship: "other"
+    location: "https://doi.org/10.5281/zenodo.24979257"
+    note: "Original case-specific proof in the companion release, not the general conjecture."
+  - title: "Graphs with the Erdős–Ko–Rado property"
+    authors: ["F. C. Holroyd", "J. Talbot"]
+    relationship: "background"
+    location: "https://arxiv.org/abs/math/0307073"
+  - title: "An Erdős–Ko–Rado type theorem for subgraphs of perfect matchings"
+    authors: ["Dániel T. Nagy"]
+    relationship: "background"
+    location: "https://arxiv.org/abs/2407.17455"
+  - title: "On intersecting families of subgraphs of perfect matchings"
+    authors: ["Melissa M. Fuentes", "Vikram Kamat"]
+    relationship: "background"
+    location: "https://arxiv.org/abs/2407.12289"
+related_formalizations:
+  - id: "https://doi.org/10.5281/zenodo.24973987"
+    relationship: "builds-on"
+    note: "Adapts the paired-endpoint layer method from the depth-three development."
+status:
+  scope: >-
+    Uniform spiders with four edges per arm, all m ≥ 1 and every r in the
+    non-strict rank interval; all fixed leaves. No uniqueness, arbitrary spiders, or ranks outside that interval.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
+automation:
+  methods:
+    - method: "agent"
+      models: []
+      framework: "OpenAI"
+      tool_setup: "AI-assisted exploration, formalization, and proof checking with Lean."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "subscription-based; not tracked separately"
+        hardware: "Windows local verification and GitHub Actions preflight"
+      prompting_notes: "Preserve the exact graph statement, range, and standard-axiom boundary."
+  spend_usd: "not tracked separately"
+  notes: "The proof was designed, formalized and checked with AI assistance; the public author specified the scope and publication."
+fidelity:
+  divergences: "The graph statement uses an existential exhaustive duplicate-free list for the full leaf star, equivalent to the enumerated star in the source."
+review:
+  status: "self-assessed"
+  reviewers: ["thriller1982"]
+  notes: "Kernel, axiom and independent finite-instance checks are described in the companion release; no external peer review is claimed."
+alignment:
+  namespace: "Spider"
+  statements:
+    - source: "Depth-four paper, main theorem"
+      lean: "Spider.full_leaf_star_bound"
+      module: "Solution"
+      status: "proved"
+      note: "No weakened hypotheses or rank range; the witness is the complete leaf star and is itself intersecting."
+acknowledgements: "Thanks to the cited authors, the Lean community, and the developers of the public verification tools."
