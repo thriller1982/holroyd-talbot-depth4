@@ -4,6 +4,11 @@ public import Init
 
 @[expose] public section
 
+private theorem list_nil_of_length_zero {α : Type u} {xs : List α} (h : xs.length = 0) : xs = [] := by
+  cases xs with
+  | nil => rfl
+  | cons a xs => simp at h
+
 /- Source module: Paired/Finite.lean -/
 /- Paired-seat lemmas adapted from holroyd-talbot-depth3 (MIT), thriller1982.
    These auxiliary labels are not vertices of the depth-four spider. -/
@@ -234,7 +239,9 @@ noncomputable def select (xs : List α) (p : α → Prop) : List α := by
   classical simp [select]
 
 theorem nodup_select {xs : List α} (hd : xs.Nodup) (p : α → Prop) : (select xs p).Nodup := by
-  classical exact (List.filter_sublist xs).nodup hd
+  classical
+  unfold select
+  exact List.filter_sublist.nodup hd
 
 theorem select_cons (a : α) (xs : List α) (p : α → Prop) :
     select (a :: xs) p = @ite _ (p a) (Classical.propDecidable _) (a :: select xs p) (select xs p) := by
@@ -368,7 +375,7 @@ theorem sample_bound {G : List γ} {T : List τ} {O : List α} (hO : O.Nodup)
     have hm := Nat.mul_le_mul_right O.length hle
     rw [hcollapse] at hm
     apply Nat.le_of_mul_le_mul_left (c := G.length) _ hG
-    simpa [Nat.mul_assoc, Nat.mul_comm, Nat.mul_left_comm] using hm
+    simpa [O, Nat.mul_assoc, Nat.mul_comm, Nat.mul_left_comm] using hm
 
 end PairSeat
 
@@ -724,15 +731,13 @@ theorem cross_interval_bound {X Y : List (Fin n)} (hx : X.Nodup) (hy : Y.Nodup)
   have hxatt : X.attach ≠ [] := by
     intro he
     apply hxne
-    apply List.length_eq_zero.mp
-    rw [← List.length_attach (L := X), he]
-    rfl
+    apply list_nil_of_length_zero
+    simpa [he] using (List.length_attach (l := X)).symm
   have hyatt : Y.attach ≠ [] := by
     intro he
     apply hyne
-    apply List.length_eq_zero.mp
-    rw [← List.length_attach (L := Y), he]
-    rfl
+    apply list_nil_of_length_zero
+    simpa [he] using (List.length_attach (l := Y)).symm
   let TX := {a // a ∈ X}
   let TY := {b // b ∈ Y}
   obtain ⟨x₀, _, _⟩ := exists_least_int X.attach hxatt (fun _ => 0)
@@ -829,7 +834,7 @@ theorem cross_interval_bound {X Y : List (Fin n)} (hx : X.Nodup) (hy : Y.Nodup)
     List.length_attach, List.length_range] at hn
   have hpos : 0 < Y.length := by
     cases h : Y.length
-    · exact False.elim (hyne (List.length_eq_zero.mp h))
+    · exact False.elim (hyne (list_nil_of_length_zero h))
     · omega
   have hlo := (spec x₀ y₀).1
   have hhi := (spec x₀ y₀).2.1
@@ -1402,9 +1407,9 @@ theorem mixedSample_ends (d s b : Nat) (i p : Fin m) (side : Bool) :
     (((mixedSample d s b i false).arm p).hasEnd side ↔ Positive d s i p side) ∧
     (((mixedSample d s b i true).arm p).hasEnd side ↔ Negative d s i p side) := by
   constructor
-  · simp only [mixedSample, Bool.false_eq_true, if_false, template_ends, Positive]
+  · simp only [mixedSample, Bool.false_eq_true, ite_false, template_ends, Positive]
     simp [Contains, eq_comm]
-  · simp only [mixedSample, if_true, template_ends, Negative]
+  · simp only [mixedSample, ite_true, template_ends, Negative]
     unfold Contains
     cases side <;> simp <;> omega
 
@@ -1552,7 +1557,7 @@ theorem nonzero_endpoints {A : Config m} (h : A.EndpointMeets A) :
   have hm : (i,side) ∈ select (pairIndices m) (fun p => (A.arm p.1).hasEnd p.2) :=
     mem_select.mpr ⟨mem_countingPair.mpr ⟨mem_indices i, Listing.bool.full side⟩, hi⟩
   cases he : (select (pairIndices m) (fun p => (A.arm p.1).hasEnd p.2)).length
-  · have hh := List.length_eq_zero.mp he
+  · have hh := list_nil_of_length_zero he
     rw [hh] at hm
     cases hm
   · omega
@@ -1577,7 +1582,8 @@ def layerListing (m : Nat) : Listing (Layer m) :=
 theorem profile_bound (A : Config m) (s : Shape) : Profile A s ≤ m := by
   unfold Profile
   rw [count_length]
-  exact Nat.le_trans (List.filter_sublist (indices m)).length_le (Nat.le_of_eq (length_indices m))
+  unfold select
+  exact Nat.le_trans List.filter_sublist.length_le (Nat.le_of_eq (length_indices m))
 
 noncomputable def layer (A : Config m) : Layer m :=
   (A.centre, ⟨Profile A .double, Nat.lt_succ_of_le (profile_bound A _)⟩,
@@ -1713,7 +1719,7 @@ theorem orbit_sampling (A : Config m) (T : List τ) (f : τ → Config m) (k : N
   have hn : 0 < (Chart.listing m).items.length := by
     have hm := (Chart.listing m).full Chart.identity
     cases he : (Chart.listing m).items.length
-    · rw [List.length_eq_zero.mp he] at hm
+    · rw [list_nil_of_length_zero he] at hm
       cases hm
     · omega
   apply sample_bound (orbit_nodup A) hn (fun (g : Chart m) t => g.apply (f t))
@@ -1785,7 +1791,7 @@ theorem orbit_ekr {F : List (Config m)} {A : Config m} (hA : A ∈ F)
           exact hinter _ hi _ hl))
       simpa only [length_pairIndices, hd, Nat.zero_mul, Nat.add_zero] using h
     · have hmem (i : Fin m × Bool) : mixedSample d s b i.1 i.2 ∈ orbit A := by
-        cases hi : i.2 <;> simp only [mixedSample, hi, Bool.false_eq_true, if_false, if_true]
+        cases hi : i.2 <;> simp only [mixedSample, hi, Bool.false_eq_true, ite_false, ite_true]
         · suffices h : template A.centre i.1 (d+s) b 0 d (fun _ => false) ∈ orbit A by
             simpa only [hfalse] using h
           apply profile_template_mem i.1 (d+s) b 0 d _ (by omega) (by omega) (by omega)
@@ -2816,7 +2822,7 @@ theorem completion_mem {r : Nat} {root : Bool} {P : PairSeat.Config m} {A : Conf
     A ∈ completion r root P ↔ A.centre = root ∧ A.Independent ∧ A.rank = r ∧
       projection root A = P := by
   by_cases hp : P.centre = false
-  · rw [completion, if_pos hp]
+  · rw [completion, ite_eq_left hp]
     constructor
     · intro h
       obtain ⟨f, hf, rfl⟩ := List.mem_map.mp h
@@ -2833,7 +2839,7 @@ theorem completion_mem {r : Nat} {root : Bool} {P : PairSeat.Config m} {A : Conf
           ⟨fun h => hind (hroot.trans h) i, congrArg (fun C : PairSeat.Config m => C.arm i) hP⟩
       · simpa only [armRank, Config.rank, hroot] using hr
       · exact Config.eq_of_centre_arm hroot.symm (fun _ => rfl)
-  · rw [completion, if_neg hp]
+  · rw [completion, ite_eq_right hp]
     constructor
     · intro h; cases h
     · rintro ⟨_, _, _, h⟩
@@ -3023,7 +3029,7 @@ theorem completion_count (r : Nat) (root : Bool) (P : PairSeat.Config m)
           ((PairSeat.Profile P .single + PairSeat.Profile P .double * 2 : Nat) : Int)) := by
   have hL : (completion r root P).length =
       count (choices root m P.arm) (fun f => (armRank f : Int) = (r : Int) - (root.toNat : Int)) := by
-    rw [completion, if_pos hc, List.length_map, ← count_length]
+    rw [completion, ite_eq_left hc, List.length_map, ← count_length]
     apply count_congr
     intro f _
     omega
@@ -3163,7 +3169,7 @@ theorem star_projection_fibres {m r : Nat} (root : Bool) (j : Fin m) (P : PairSe
           exact ⟨h.1.2, h.1.1.1, h.1.1.2.1, h.2⟩
         · intro h
           exact ⟨⟨⟨h.2.1, h.2.2.1, (hleaf A h.2.2.2).mpr hp⟩, h.1⟩, h.2.2.2⟩)
-    simpa [indicator, hp] using h.length_eq
+    simpa [indicator, hp, piece] using h.length_eq
   · have hz := count_zero (xs := piece (star r (.leaf j)) root)
       (fun A hA hQ => hp ((hleaf A hQ).mp (star_mem.mp (piece_mem.mp hA).1).2.2))
     rw [count_length] at hz
@@ -3202,7 +3208,7 @@ theorem bound_by_projection {F : Family m} {r : Nat} (root : Bool)
     have hGfiber (Q : PairSeat.Config m) (hQ : Q ∈ O) :
         count G (fun X => f X = Q) ≤ indicator (Q ∈ PF) * N := by
       by_cases hmem : Q ∈ PF
-      · rw [count_length, indicator, if_pos hmem, Nat.one_mul, ← hunif Q hQ]
+      · rw [count_length, indicator, ite_eq_left hmem, Nat.one_mul, ← hunif Q hQ]
         apply length_le_of_subset (nodup_select (nodup_select hg.1 _) _)
         intro X hx
         have hh := mem_select.mp hx
@@ -3370,11 +3376,11 @@ theorem rank_vertexCard (A : Config m) : vertexCard A.Has = A.rank := by
   cases h : A.arm i <;> simp [Position.listing, armVertex, Has, h, Arm.hasA, Arm.hasB, Arm.hasC, Arm.hasLeaf, Arm.size, indicator]
 
 noncomputable def encode (S : VertexSet m) : Config m := by
-  classical exact ofSet S
+  exact @ofSet m S (fun v => Classical.propDecidable (S v))
 
 theorem encode_has (S : VertexSet m) (hS : IndependentSet S) (v : Vertex m) :
     (encode S).Has v ↔ S v := by
-  classical exact has_ofSet S hS v
+  exact @has_ofSet m S (fun w => Classical.propDecidable (S w)) hS v
 
 theorem encode_independent (S : VertexSet m) (hS : IndependentSet S) : (encode S).Independent :=
   (independent_iff_edge _).mpr (fun u v hu hv =>
@@ -3435,7 +3441,8 @@ theorem graph_holroydTalbot {m r : Nat} (hm : 1 ≤ m) (hr : 1 ≤ r)
     obtain ⟨T, hT, rfl⟩ := List.mem_map.mp hB
     obtain ⟨v, hSv, hTv⟩ := hinter S hS T hT (fun h => he (congrArg encode h))
     exact ⟨v, (encode_has S (hind S hS).1 v).mpr hSv, (encode_has T (hind T hT).1 v).mpr hTv⟩) j
-  simpa only [G, List.length_map, vertexStar] using hbase
+  rw [vertexStar, List.length_map]
+  simpa only [G, List.length_map] using hbase
 
 /-- Rank one is included, with no restriction other than having a leaf. -/
 theorem graph_holroydTalbot_rank_one {m : Nat} (j : Fin m)
@@ -3468,7 +3475,8 @@ theorem graph_star_exact (m r : Nat) (j : Fin m) :
       total ((PairSeat.Config.listing m).items)
         (fun P => indicator (P.Has (.leaf j)) *
           ((completion r true P).length + (completion r false P).length)) := by
-  simpa only [vertexStar, List.length_map] using star_exact m r j
+  rw [vertexStar, List.length_map]
+  exact star_exact m r j
 
 def MaximalIndependent (A : Config m) : Prop :=
   A.Independent ∧ ∀ v, ¬ A.Has v → ∃ u, A.Has u ∧ Edge u v
