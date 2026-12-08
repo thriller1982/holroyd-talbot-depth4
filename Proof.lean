@@ -3357,7 +3357,7 @@ theorem vertices_nodup (m : Nat) : (vertices m).Nodup := by
     intro ⟨i,p⟩ _ ⟨j,q⟩ _ he
     cases p <;> cases q <;> cases he <;> rfl
 
-def VertexSet (m : Nat) := Vertex m → Prop
+abbrev VertexSet (m : Nat) := Vertex m → Prop
 
 def IndependentSet (S : VertexSet m) : Prop := ∀ u v, S u → S v → ¬ Edge u v
 

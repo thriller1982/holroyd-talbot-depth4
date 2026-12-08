@@ -78,7 +78,7 @@ def armVertex (p : Fin m × Position) : Vertex m :=
 def vertices (m : Nat) : List (Vertex m) :=
   .centre :: (CountingPair (indices m) Position.listing.items).map armVertex
 
-def VertexSet (m : Nat) := Vertex m → Prop
+abbrev VertexSet (m : Nat) := Vertex m → Prop
 
 def IndependentSet (S : VertexSet m) : Prop := ∀ u v, S u → S v → ¬ Edge u v
 
